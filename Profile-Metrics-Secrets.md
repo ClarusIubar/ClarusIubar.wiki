@@ -1,0 +1,65 @@
+# Profile Metrics Secrets
+
+The scheduled **GitHub Metrics** workflow reads two optional repository secrets.
+Open **Settings → Secrets and variables → Actions → New repository secret**, enter
+one of the names below exactly, and paste the matching value. Secret values are
+never committed to this repository or printed in the generated profile assets.
+
+## `LANGUAGE_PRIVATE_EXCLUDED_REPOSITORIES`
+
+Use this secret only to exclude specific **private** repositories from the
+language card. Private repositories are otherwise included. Forks are excluded
+separately and do not belong in this setting.
+
+The value is a comma- or newline-separated list of **bare repository names**.
+
+```text
+private-repository-name
+another-private-repository
+```
+
+The same value on one line is also valid:
+
+```text
+private-repository-name,another-private-repository
+```
+
+Do not use an owner prefix, GitHub URL, wildcard, path, or comment. These are
+invalid and the workflow fails safely:
+
+```text
+owner/private-repository-name
+https://github.com/owner/private-repository-name
+private-*
+```
+
+If this secret is absent or empty, no private repositories are excluded. The
+public `.metricsignore` file is for public `repo:` rules and file `path:` rules;
+never place a private repository name there.
+
+## `METRICS_TOKEN`
+
+`METRICS_TOKEN` is the token used by the metrics workflow to read the GitHub
+repository list and the tracked file trees. It is needed when language metrics
+must include private repositories. When it is absent, the workflow falls back
+to the repository `GITHUB_TOKEN`, whose visibility may be insufficient for
+private repositories.
+
+Create a fine-grained personal access token for the account that owns the
+repositories being measured. Give it access to every repository intended for
+the metric and grant **Contents: Read-only**. Keep the token value only in the
+`METRICS_TOKEN` Actions secret; never put it in a workflow file, `.metricsignore`,
+issue, PR, or Wiki page.
+
+## Verify the configuration
+
+1. Open **Actions → GitHub Metrics → Run workflow**.
+2. After it finishes, open `metrics/metrics.languages.json` on the default
+   branch.
+3. Check `source.privateRepositoriesIncluded` is `true`.
+4. Check `summary.privateRepositoriesExcluded` is the expected count.
+5. Confirm the JSON contains aggregate counts only: it must not contain private
+   repository names, owner/repository addresses, or token values.
+
+For ordinary generated-file exclusions, update `.metricsignore` with a `path:`
+rule instead of excluding the entire repository.
