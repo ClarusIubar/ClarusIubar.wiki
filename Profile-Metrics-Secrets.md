@@ -63,3 +63,45 @@ issue, PR, or Wiki page.
 
 For ordinary generated-file exclusions, update `.metricsignore` with a `path:`
 rule instead of excluding the entire repository.
+
+## Workflow publication and troubleshooting
+
+The workflow verifies the metrics behavior, generates the JSON and SVG files,
+and updates the README cache keys. When generated files change, it stages only
+`README.md` and `metrics/`, pushes them to a run-specific branch, opens a pull
+request to `main`, and merges the pull request. GitHub then deletes the temporary
+branch. If the generated files do not change, the workflow does not create a
+branch or pull request.
+
+The `main` branch requires changes through a pull request. A `GH013` rejection
+that says changes must be made through a pull request means that a workflow
+attempted to push directly to `main`; it does not by itself show that metric
+generation failed. Check the earlier **Generate profile metrics** step
+separately. The workflow now publishes through a pull request.
+
+If a metrics pull request is still open, the workflow stops and reports it rather
+than creating a duplicate. If GitHub rejects pull request creation or merge, the
+workflow fails. A merge failure leaves the pull request open for recovery; the
+workflow does not report publication as successful.
+
+Generated metrics remain tracked in this repository because the README links to
+them. The workflow does not upload Actions artifacts or use Actions caches for
+these outputs.
+
+The repository-wide runtime requirement applies to every completed Actions run.
+Measure the full run from `run_started_at` to `updated_at`; the elapsed time must
+be less than 60 seconds. Do not use the metrics-generation step duration as a
+replacement for the full run duration.
+
+### Verified recovery
+
+The failed run
+[#41237425262](https://github.com/ClarusIubar/ClarusIubar/actions/runs/41237425262)
+passed **Generate profile metrics** and then failed when it tried to push directly
+to `main`. GitHub rejected that push because `main` requires a pull request.
+
+On 2026-10-31 UTC, run
+[#41238763145](https://github.com/ClarusIubar/ClarusIubar/actions/runs/41238763145)
+completed successfully in 47 seconds. The run published its output through
+[metrics PR #25](https://github.com/ClarusIubar/ClarusIubar/pull/25), which
+merged as `ce5499d399bc1952ec1e6466f17b1957756e0e7b`.
