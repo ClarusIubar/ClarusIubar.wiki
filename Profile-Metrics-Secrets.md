@@ -73,10 +73,9 @@ request to `main`, and merges the pull request. GitHub then deletes the temporar
 branch. If the generated files do not change, the workflow does not create a
 branch or pull request.
 
-The `main` branch requires changes through a pull request. A `GH013` rejection
-that says changes must be made through a pull request means that a workflow
-attempted to push directly to `main`; it does not by itself show that metric
-generation failed. Check the earlier **Generate profile metrics** step
+The `main` branch requires changes through a pull request. If a workflow tries
+to push directly to `main`, GitHub rejects the update. This does not by itself
+mean metric generation failed; check the **Generate profile metrics** step
 separately. The workflow now publishes through a pull request.
 
 If a metrics pull request is still open, the workflow stops and reports it rather
@@ -95,13 +94,11 @@ replacement for the full run duration.
 
 ### Verified recovery
 
-The failed run
-[#41237425262](https://github.com/ClarusIubar/ClarusIubar/actions/runs/41237425262)
+The [run before the publication fix](https://github.com/ClarusIubar/ClarusIubar/actions/runs/41237425262)
 passed **Generate profile metrics** and then failed when it tried to push directly
 to `main`. GitHub rejected that push because `main` requires a pull request.
 
-On 2026-10-31 UTC, run
-[#41238763145](https://github.com/ClarusIubar/ClarusIubar/actions/runs/41238763145)
-completed successfully in 47 seconds. The run published its output through
-[metrics PR #25](https://github.com/ClarusIubar/ClarusIubar/pull/25), which
-merged as `ce5499d399bc1952ec1e6466f17b1957756e0e7b`.
+On 2026-10-31 UTC, the [successful recovery run](https://github.com/ClarusIubar/ClarusIubar/actions/runs/41238763145)
+completed in 47 seconds. It published the generated files through a
+[metrics output pull request](https://github.com/ClarusIubar/ClarusIubar/pull/25),
+which merged to the default branch.
